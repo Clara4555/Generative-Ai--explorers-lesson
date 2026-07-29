@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X, Bot, User } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { LESSONS } from '../lib/lesson-data';
+import { useLesson } from '../context/LessonContext';
 import confetti from 'canvas-confetti';
 
-const questions = [
+// Default questions
+const defaultQuestions = [
   { text: "A robot vacuum that maps your living room", isAI: true },
   { text: "Your friend drawing you a birthday card", isAI: false },
   { text: "An app that finishes your sentence when texting", isAI: true },
@@ -13,6 +16,12 @@ const questions = [
 ];
 
 export default function Stage7Quiz({ onScoreUpdate }: { onScoreUpdate: (score: number) => void }) {
+  const { currentLesson } = useLesson();
+  const lesson = LESSONS[(currentLesson > 0 ? currentLesson : 1) - 1];
+  
+  // Use lesson-specific quiz questions if available
+  const questions = lesson.quizQuestions || defaultQuestions;
+  
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);

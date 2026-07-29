@@ -7,11 +7,14 @@ import {
   PlayCircle,
   RefreshCw
 } from "lucide-react";
-// Local helper: simple classnames joiner to avoid external dependency
+import { LESSONS } from '../lib/lesson-data';
+import { useLesson } from '../context/LessonContext';
+
 const cn = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(' ');
 
-const examples = [
+// Default examples
+const defaultExamples = [
   {
     id: 1,
     title: "Voice Assistants",
@@ -55,6 +58,10 @@ const itemVariants = {
 };
 
 export default function Stage5EverydayLife() {
+  const { currentLesson } = useLesson();
+  const lesson = LESSONS[(currentLesson > 0 ? currentLesson : 1) - 1];
+  
+  const examples = lesson.everydayLifeExamples || defaultExamples;
   const [flipped, setFlipped] = useState<Record<number, boolean>>({});
 
   const toggleFlip = (id: number) => {

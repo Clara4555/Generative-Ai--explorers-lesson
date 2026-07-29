@@ -1,16 +1,23 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Presentation, MessageSquare, Check } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import confetti from 'canvas-confetti';
+import { cn } from '../lib/utils';
+import { LESSONS } from '../lib/lesson-data';
+import { useLesson } from '../context/LessonContext';
 
-const questions = [
+const defaultQuestions = [
   { id: 1, text: "What question did we ask?" },
   { id: 2, text: "How fast did the AI answer?" },
   { id: 3, text: "Did the answer sound like a robot or a human?" }
 ];
 
 export default function Stage9TeacherDemo() {
+  const { currentLesson } = useLesson();
+  const lesson = LESSONS[(currentLesson > 0 ? currentLesson : 1) - 1];
+  
+  // Use lesson-specific demo questions if available
+  const questions = lesson.demoQuestions || defaultQuestions;
+  
   const [checked, setChecked] = useState<Record<number, boolean>>({});
 
   const toggleCheck = (id: number) => {
@@ -18,7 +25,6 @@ export default function Stage9TeacherDemo() {
     setChecked(prev => ({ ...prev, [id]: isNowChecked }));
     
     if (isNowChecked) {
-      // Small localized pop effect
       confetti({
         particleCount: 30,
         spread: 40,
@@ -59,7 +65,7 @@ export default function Stage9TeacherDemo() {
         </div>
         
         <p className="text-xl text-muted-foreground font-medium mb-8 leading-relaxed">
-          Your teacher is going to show you an AI working right now! They might use ChatGPT, Siri, or another AI helper.
+          {lesson.demo?.byteIntro || "Your teacher is going to show you an AI working right now!"}
         </p>
 
         <div className="bg-muted/30 rounded-2xl p-6 border-2 border-muted">

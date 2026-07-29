@@ -1,106 +1,70 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircleQuestion, Sparkles } from 'lucide-react';
-import confetti from 'canvas-confetti';
-
-const choices = [
-  "It's magic!",
-  "It's a robot brain",
-  "It's something else..."
-];
-
-const cn = (...classes: Array<string | false | null | undefined>) =>
-  classes.filter(Boolean).join(' ');
+import { motion } from 'framer-motion';
+import { LESSONS } from '../lib/lesson-data';
+import { useLesson } from '../context/LessonContext';
+import { Lightbulb, Sparkles } from 'lucide-react';
 
 export default function Stage3Hook() {
-  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const { currentLesson } = useLesson();
+  const lesson = LESSONS[(currentLesson > 0 ? currentLesson : 1) - 1];
 
-  const handleSelect = (idx: number) => {
-    setSelectedIdx(idx);
-    confetti({
-      particleCount: 80,
-      spread: 70,
-      origin: { y: 0.6 },
-      colors: ['#6366f1', '#f59e0b', '#ec4899', '#10b981']
-    });
-  };
+  // If no hook data, show a default
+  const hasHook = lesson.hookTitle && lesson.hookDescription;
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center max-w-5xl mx-auto w-full h-full text-center py-6">
-      <motion.div
-        initial={{ y: -30, opacity: 0 }}
+    <div className="flex-1 flex flex-col items-center justify-center max-w-4xl mx-auto w-full text-center px-4">
+      <motion.div 
+        initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 100 }}
-        className="mb-4"
+        className="bg-secondary/20 p-4 rounded-full mb-6"
       >
-        <div className="bg-primary/10 p-3 rounded-full inline-flex mb-4">
-          <MessageCircleQuestion className="w-10 h-10 text-primary" />
-        </div>
-        <h2 className="text-3xl sm:text-4xl font-black text-foreground leading-tight max-w-3xl mx-auto">
-          Have you ever asked a phone a question... and it answered you?
-        </h2>
+        <Lightbulb className="w-12 h-12 text-secondary" />
       </motion.div>
+
+      <motion.h1 
+        initial={{ y: 20, opacity: 0 }} 
+        animate={{ y: 0, opacity: 1 }} 
+        transition={{ delay: 0.3 }}
+        className="text-2xl sm:text-4xl font-bold text-foreground mb-4"
+      >
+        {hasHook ? lesson.hookTitle : "Let's Think About AI"}
+      </motion.h1>
+      
+      <motion.p 
+        initial={{ y: 20, opacity: 0 }} 
+        animate={{ y: 0, opacity: 1 }} 
+        transition={{ delay: 0.5 }}
+        className="text-xl sm:text-2xl text-muted-foreground font-medium mb-8"
+      >
+        {hasHook ? lesson.hookDescription : "What do you already know about AI?"}
+      </motion.p>
 
       <motion.div 
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        whileHover={{ scale: 1.05, rotate: 2 }}
-        transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-        className="w-48 h-48 sm:w-64 sm:h-64 my-6 rounded-full shadow-xl border-8 border-white overflow-hidden cursor-pointer"
+        initial={{ y: 20, opacity: 0 }} 
+        animate={{ y: 0, opacity: 1 }} 
+        transition={{ delay: 0.7 }}
+        className="bg-white/80 backdrop-blur rounded-3xl p-6 sm:p-8 shadow-lg border border-white/50 w-full max-w-2xl"
       >
-        <img src="/images/hook-magic.png" alt="Magic floating phone" className="w-full h-full object-cover" />
-      </motion.div>
-
-      <motion.div
-        initial={{ y: 30, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.4 }}
-        className="w-full max-w-3xl"
-      >
-        <div className="bg-white rounded-3xl p-6 shadow-lg border-b-4 border-secondary mb-6 relative">
-          <p className="text-2xl font-display font-bold text-secondary-foreground mb-6">
-            Was that magic... or something else?
-          </p>
-          
-          <div className="flex flex-wrap justify-center gap-4 mb-4">
-            {choices.map((choice, idx) => {
-              const isSelected = selectedIdx === idx;
-              return (
-                <motion.button
-                  key={idx}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleSelect(idx)}
-                  className={cn(
-                    "px-6 py-3 rounded-full font-bold text-lg transition-all duration-300 border-2",
-                    isSelected 
-                      ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/30" 
-                      : "bg-primary/5 text-primary border-primary/20 hover:bg-primary/10 hover:border-primary/40"
-                  )}
-                >
-                  {choice}
-                </motion.button>
-              );
-            })}
-          </div>
-          
-          <AnimatePresence>
-            {selectedIdx !== null && (
-              <motion.div
-                initial={{ opacity: 0, y: 10, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                className="mt-4 flex items-center justify-center gap-2 text-primary font-medium"
-              >
-                <Sparkles className="w-5 h-5" />
-                <span>Great idea! Let's talk about it...</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
+        <div className="flex items-center gap-3 mb-4">
+          <Sparkles className="w-6 h-6 text-primary" />
+          <h3 className="text-lg font-bold text-foreground">Think About It</h3>
         </div>
-
-        <p className="text-muted-foreground font-medium text-lg">
-          (Teacher: Ask the class for their ideas before clicking Next!)
-        </p>
+        
+        {lesson.hookChoices && lesson.hookChoices.length > 0 ? (
+          <div className="space-y-3">
+            {lesson.hookChoices.map((choice, index) => (
+              <div 
+                key={index}
+                className="bg-muted/30 p-4 rounded-xl border-2 border-muted hover:border-primary/30 transition-colors cursor-pointer"
+              >
+                <span className="text-lg font-medium text-foreground">{choice}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-lg text-muted-foreground">
+            Share your thoughts with the class!
+          </p>
+        )}
       </motion.div>
     </div>
   );

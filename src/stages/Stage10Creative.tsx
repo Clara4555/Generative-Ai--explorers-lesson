@@ -1,7 +1,12 @@
 import { motion } from 'framer-motion';
 import { PenTool, Sparkles, BrainCircuit, Eye, MessageCircle } from 'lucide-react';
+import { LESSONS } from '../lib/lesson-data';
+import { useLesson } from '../context/LessonContext';
 
 export default function Stage10Creative() {
+  const { currentLesson } = useLesson();
+  const lesson = LESSONS[(currentLesson > 0 ? currentLesson : 1) - 1];
+
   return (
     <div className="flex-1 flex flex-col items-center justify-center max-w-5xl mx-auto w-full py-8 h-full">
       <div className="text-center mb-10">
@@ -24,25 +29,36 @@ export default function Stage10Creative() {
         >
           <h3 className="text-2xl font-bold text-primary mb-6 flex items-center gap-3">
             <BrainCircuit className="w-8 h-8" />
-            Design a Dream AI Helper!
+            {lesson.activity?.title || "Design a Dream AI Helper!"}
           </h3>
           <p className="text-xl text-muted-foreground font-medium mb-8 leading-relaxed">
-            If you could build an AI robot to help your school, what would it do? Grab some paper and draw your ideas!
+            {lesson.activity?.instruction || "If you could build an AI robot to help your school, what would it do? Grab some paper and draw your ideas!"}
           </p>
           
           <div className="space-y-4">
-            <div className="flex items-start gap-4">
-              <Eye className="w-6 h-6 text-secondary shrink-0 mt-1" />
-              <p className="text-lg font-medium text-foreground">What does it look like?</p>
-            </div>
-            <div className="flex items-start gap-4">
-              <Sparkles className="w-6 h-6 text-secondary shrink-0 mt-1" />
-              <p className="text-lg font-medium text-foreground">What problem does it solve for students or teachers?</p>
-            </div>
-            <div className="flex items-start gap-4">
-              <MessageCircle className="w-6 h-6 text-secondary shrink-0 mt-1" />
-              <p className="text-lg font-medium text-foreground">What does its voice sound like?</p>
-            </div>
+            {lesson.activity?.writePrompts ? (
+              lesson.activity.writePrompts.map((prompt, i) => (
+                <div key={i} className="flex items-start gap-4">
+                  <Sparkles className="w-6 h-6 text-secondary shrink-0 mt-1" />
+                  <p className="text-lg font-medium text-foreground">{prompt}</p>
+                </div>
+              ))
+            ) : (
+              <>
+                <div className="flex items-start gap-4">
+                  <Eye className="w-6 h-6 text-secondary shrink-0 mt-1" />
+                  <p className="text-lg font-medium text-foreground">What does it look like?</p>
+                </div>
+                <div className="flex items-start gap-4">
+                  <Sparkles className="w-6 h-6 text-secondary shrink-0 mt-1" />
+                  <p className="text-lg font-medium text-foreground">What problem does it solve?</p>
+                </div>
+                <div className="flex items-start gap-4">
+                  <MessageCircle className="w-6 h-6 text-secondary shrink-0 mt-1" />
+                  <p className="text-lg font-medium text-foreground">What does its voice sound like?</p>
+                </div>
+              </>
+            )}
           </div>
         </motion.div>
 

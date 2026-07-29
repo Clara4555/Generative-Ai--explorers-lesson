@@ -1,16 +1,22 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Home, Check } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '../lib/utils';
+import { LESSONS } from '../lib/lesson-data';
+import { useLesson } from '../context/LessonContext';
 import confetti from 'canvas-confetti';
 
-const missions = [
+const defaultMissions = [
   "Find one AI helper in your house and tell a family member how it works.",
   "Ask a grown-up: what's one thing you wish a computer could do for you?",
   "Finish drawing your AI helper idea from class today."
 ];
 
 export default function Stage12Mission() {
+  const { currentLesson } = useLesson();
+  const lesson = LESSONS[(currentLesson > 0 ? currentLesson : 1) - 1];
+  
+  const missions = lesson.homework?.tasks || defaultMissions;
   const [checked, setChecked] = useState<Record<number, boolean>>({});
 
   const toggleCheck = (index: number) => {
@@ -43,10 +49,10 @@ export default function Stage12Mission() {
         transition={{ delay: 0.1 }}
         className="text-4xl sm:text-5xl font-black text-foreground mb-4 text-center"
       >
-        Your Mission at Home
+        {lesson.homework?.title || "Your Mission at Home"}
       </motion.h2>
       <p className="text-xl text-muted-foreground mb-10 text-center font-medium">
-        Take these tasks home and keep exploring!
+        {lesson.homework?.description || "Take these tasks home and keep exploring!"}
       </p>
 
       <div className="w-full space-y-4">

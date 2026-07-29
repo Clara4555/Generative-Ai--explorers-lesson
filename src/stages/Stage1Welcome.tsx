@@ -1,8 +1,13 @@
 import { motion } from 'framer-motion';
-import { lessonData } from '../lib/lesson-data';
+import { LESSONS } from '../lib/lesson-data';
+import { useLesson } from '../context/LessonContext';
 import { CheckCircle2, Target } from 'lucide-react';
 
+
 export default function Stage1Welcome() {
+  const { currentLesson } = useLesson();
+  const lesson = LESSONS[(currentLesson > 0 ? currentLesson : 1) - 1];
+
   return (
     <div className="flex-1 flex flex-col items-center justify-center max-w-4xl mx-auto w-full text-center">
       <motion.div 
@@ -38,7 +43,7 @@ export default function Stage1Welcome() {
         transition={{ delay: 0.5 }}
         className="text-2xl sm:text-3xl text-foreground font-semibold mb-12"
       >
-        Today's Mission: {lessonData.moduleName}
+        Today's Mission: {lesson.title}
       </motion.h2>
 
       <motion.div 
@@ -51,7 +56,7 @@ export default function Stage1Welcome() {
           <Target className="w-6 h-6 text-secondary" /> Learning Goals
         </h3>
         <ul className="space-y-4">
-          {lessonData.learningGoals.map((goal, i) => (
+          {lesson.objectives.map((goal, i) => (
             <motion.li 
               key={i}
               initial={{ x: -20, opacity: 0 }}
